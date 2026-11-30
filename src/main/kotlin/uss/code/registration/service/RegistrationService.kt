@@ -51,7 +51,7 @@ class RegistrationService(
 
         val registrations = registrationRepository.findByMemberId(memberId)
 
-        val course = courseRepository.findByIdOrNull(courseId)
+        val course = courseRepository.findByIdWithSchedules(courseId)
             ?: throw RestApiException(COURSE_NOT_FOUND)
 
         validateCourseActive(course)
@@ -60,6 +60,7 @@ class RegistrationService(
         validateDuplicateCourse(registrations, courseId)
         validateCreditLimit(registrations, member, course)
         validateCourseTypeLimit(registrations, course)
+        validateCourseNotFull(course)
 
         increaseEnrollment(courseId)
 
@@ -96,6 +97,12 @@ class RegistrationService(
     private fun validateCourseActive(course: Course) {
         if (!course.isActive()) {
             throw RestApiException(COURSE_CLOSED)
+        }
+    }
+
+    private fun validateCourseNotFull(course: Course) {
+        if (!course.isRegisterable()) {
+            throw RestApiException(COURSE_MAX_CAPACITY_EXCEEDED)
         }
     }
 

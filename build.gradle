@@ -81,5 +81,23 @@ dependencies {
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'experiment'
+    }
+}
+
+tasks.register('experimentTest', Test) {
+    description = 'Runs experiment-tagged reproduction tests.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'experiment'
+    }
+    testLogging {
+        showStandardStreams = true
+        events 'passed', 'failed', 'skipped'
+    }
+    outputs.upToDateWhen { false }
+    systemProperties System.getProperties().findAll { it.key.toString().startsWith('experiment.') }
 }
